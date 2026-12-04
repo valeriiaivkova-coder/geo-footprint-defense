@@ -1,0 +1,12 @@
+# Minimum versions. The exact versions of a given run are written by the script to <out_dir>/run_info.json.
+numpy>=1.24
+scipy>=1.10
+scikit-learn>=1.2
+networkx>=3.0
+matplotlib>=3.7
+# GNN attacker (external test) and graph experiments H/J; they are skipped without torch:
+torch>=2.0
+# only for the optional semi-synthetic datasets (Foursquare NYC/Tokyo from Google Drive):
+# gdown
+# for tests:
+# pytest

@@ -1,0 +1,7 @@
+Ethics and responsible use
+
+- Data. Only published research datasets (Twitter-Foursquare, XSiteTraj) with hashed or anonymised identifiers are used. The repository contains no data and does not republish them; the licenses and terms of use are set by the dataset sources (see DATASETS.txt).
+- Purpose. The code evaluates how well different ways of hiding check-ins reduce the success of cross-platform account linkage, i.e. it has a protective purpose. The attackers (own, idf, context, linear, GraphSAGE) are implemented as defence evaluators on research data; this is not a data-collection tool and not a ready-made means of de-anonymising real people.
+- Dual use. Any account-linkage model can in principle also be used against privacy. Do not apply the code to the data of real persons without a legal basis and consent; comply with applicable data-protection law and platform rules.
+- What the method does NOT guarantee. The proposed defence has no formal privacy guarantee (such as differential privacy); experiments on historical datasets do not prove effectiveness against modern services or adaptive attackers. The loss of utility for the user has not been quantified (the share of fully hidden accounts is given as a proxy).
+- Reporting problems. If you find an error or a risk of misuse, open an issue in the repository.

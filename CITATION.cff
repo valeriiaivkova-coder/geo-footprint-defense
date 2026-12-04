@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the Zenodo archive and the article."
+title: "Code and results: protecting a user's geolocation digital footprint against cross-platform de-anonymization"
+type: software
+version: "1.0.0"
+date-released: "2026-11-23"   # update to the release date
+license: MIT
+authors:
+  - family-names: "Ivkova"
+    given-names: "Valeriia"
+  - family-names: "Opirskyy"
+    given-names: "Ivan"
+  - family-names: "Zhuravchak"
+    given-names: "Anastasiia"
+  - family-names: "Zhuravchak"
+    given-names: "Danyil"
+  - family-names: "Zhuravchak"
+    given-names: "Yurii"
+# Add each author's ORCID as   orcid: "https://orcid.org/..."   (the manuscript has 5 authors; match them).
+# repository-code: "https://github.com/<user>/<repository>"
+# doi: "10.5281/zenodo.<number>"
+# preferred-citation: (the article, after publication)

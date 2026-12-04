@@ -1,0 +1,50 @@
+Reproducing the results
+
+Environment
+Python >= 3.10; pip install -r requirements.txt. The runs for the article were performed in Google Colab Pro (CPU for NSGA-II, PyTorch for the GNN). The exact library versions, settings and checksums of the data files are written by the script to <out_dir>/run_info.json. All random processes are controlled by the seed number (0-9), but GNN and parallel runs may differ slightly between library versions and hardware.
+
+Modes (--mode or CONFIG["mode"])
+| Mode | What it does | Tables |
+| all_datasets (default) | prepares the datasets and runs the main experiment on each | A-L per dataset, summary R |
+| main | one dataset from --data-dir: main experiment + H + additional stages | A-L |
+| holdout_only, holdout_gnn_only | experiment H (held-out users, learned ranker; against the GNN) | I, J |
+| review_only | subsample overlap and utility loss | K, L |
+| revision_only | open world, user-level bootstrap, theta calibration, PMI aggregation, ranker | M-Q |
+| revision2_only | ranker feature check (does the "best-match margin" feature duplicate the label?); theta for the linear attacker calibrated on training pairs only | T, U |
+| ablation_only | complete the ablation without recomputing the main experiment | G |
+| entropy_diag | diagnostic: why the entropy AUC is < 0.5 on some datasets (CONFIG diag_sets) | S |
+
+Tables: A - attackers without defence; B - Hits@1 and bits by budget; C - paired contrasts (Wilcoxon, Holm); D - hypervolume; E - external GNN; F - graph baselines; G - ablation; H - entropy validity; I, J - experiment H; K - subsample overlap; L - utility loss; M - closed/open world; N - bootstrap over users; O - theta calibration; P - PMI aggregation; Q - ranker; R - summary across datasets; S - entropy diagnostic; T - ranker feature check; U - theta calibrated on training pairs. In the manuscript, tables M-Q are Tables 18-22, and Tables 23-26 summarise table R and companion tables over the four datasets.
+
+Parameters of the article runs
+- Twitter-Foursquare: preset final (NSGA-II: population 40, 20 generations), 10 seeds, subsample of 20,000 check-ins per platform, ablation on 10 seeds, GNN at budgets 10/20/40%.
+- XSiteTraj: preset robust (population 24, 10 generations), 10 seeds, check-in subsample set by cap_fraction (see DATASETS.txt).
+- Protection scope "linked" (accounts with a verified pair are protected), ranking pmi_density, budget = share of the check-ins in the protection scope (5-80%).
+- Primary Holm family: 9 contrasts (density vs random and vs global PMI; NSGA-II vs density x budgets 10/20/40%); the smallest attainable Holm p is about 0.018.
+
+Commands
+
+all four datasets (Twitter-Foursquare + three XSiteTraj pairs)
+python osint_all_in_one.py --mode all_datasets --datasets-root datasets --out-dir results --workers 4
+
+Twitter-Foursquare only, "revision" stage (tables M-Q)
+python osint_all_in_one.py --mode revision_only --data-dir datasets/Twitter-Foursquare --out-dir results --holdout-seeds 10
+
+Twitter-Foursquare only, ranker feature check and theta calibration (tables T, U)
+python osint_all_in_one.py --mode revision2_only --data-dir datasets/Twitter-Foursquare --out-dir results --holdout-seeds 10
+
+quick check
+python -c "import osint_all_in_one as m; m.selfcheck()"   # synthetic data, no datasets needed
+
+Re-running is safe: intermediate results (partial.pkl, holdout.pkl, revision.pkl) are restored if the settings match. In Colab they are copied to Google Drive after each seed. Approximate time on Colab Pro: the Twitter-Foursquare main run takes several hours; revision_only is about 2 min per seed (about 20 min in total); revision2_only is about 1-2 min per seed; the XSiteTraj pairs take the longest (NSGA-II and GNN on CPU), reduce ablation_seeds for a faster run.
+
+Expected values for checking
+Worst-case Hits@1, budget 20%, n = 10 (see results/cross_dataset_summary.txt):
+Twitter-Foursquare: no defence 0.331 +/- 0.020, density 0.151 +/- 0.015, NSGA-II 0.164 +/- 0.016, random 0.294 +/- 0.012, global PMI 0.305 +/- 0.022. "Revision" stage (Twitter-Foursquare): open world without defence Hits@1 0.204 +/- 0.017, Hits@5 0.313 +/- 0.018, MRR 0.256 +/- 0.017 (about 2,618 candidates vs about 212 in the closed world). Results within the 95% CI count as reproduced.
+
+Known peculiarities
+- The Twitter-Foursquare data are downloaded by git clone of the whd14/SIMP repository (fallback: direct file download).
+- In the XSiteTraj runs the repetitions are resamplings of check-ins of almost the same user cohort, so Holm p-values show consistency of the result, not independence of observations.
+- In table K the labels "Twitter/Foursquare" are hard-coded; for other platform pairs they do not reflect the actual platform names.
+- The edge-RR graphs are an approximate sparse implementation; no formal epsilon-DP guarantee is claimed.
+- The raw logs of the reported runs (results/original_ukrainian/logs/) come from an earlier Ukrainian-language build of the script; computations and numbers are identical, only the language of the messages and table labels differs. The tables in results/ were translated by hand from those logs.

@@ -1,0 +1,21 @@
+Datasets
+
+The data are not part of the repository. The script downloads them from the original sources (mode=all_datasets, fetch=True) or uses folders that are already present. The format expected by the script: two files in the dataset folder, tt_data.txt (platform A) and fs_data.txt (platform B), each line UserID_Timestamp_Lat_Lon; identical users have the same UserID in both files.
+
+Used in the article (ground-truth labels of identical users)
+| Key in the script | Dataset | Source |
+| twitter_foursquare | Twitter-Foursquare | Zhang J., Kong X., Yu P. S. Transferring heterogeneous links across location-based social networks. WSDM 2014. Published part (trajectories only, hashed IDs): https://github.com/whd14/SIMP, folder Datasets/Twitter-Foursquare. Pair labels come from Foursquare profiles where the user stated their Twitter account. |
+| xsitetraj_fs_tw, xsitetraj_fb_tw, xsitetraj_fb_fs | XSiteTraj v1.0 (pairs Foursquare-Twitter, Facebook-Twitter, Facebook-Foursquare) | Fu J., Li Y. XSiteTraj: a cross-site user trajectory dataset. Data in Brief, 2023, 109783, https://doi.org/10.1016/j.dib.2023.109783. Data: https://doi.org/10.5281/zenodo.10035739 (check the license and terms on the Zenodo record page; GitHub repository: NPURG/XSiteTraj). |
+
+An XSiteTraj platform pair is prepared automatically: identical users = the same file name in the platform folders. The coordinate order in the files (XSITE_COORD_ORDER, default latlon) was checked against the example in the dataset description; for a different order, change the constant.
+
+Preparation parameters
+- Check-in subsample per repetition: 20,000 per platform for Twitter-Foursquare; for XSiteTraj it is set as a share of the check-ins of the smaller platform (cap_fraction in DATASETS: 0.6 for Foursquare-Twitter, 0.3 for the Facebook pairs; in the article runs 78,826, 70,563 and 30,310 check-ins respectively).
+- Cell: 0.01 degree grid (about 1 km), parent cell 4 times coarser; cells that occur in at least two accounts are kept.
+- Minimum number of verified pairs to run a dataset: 30.
+
+Optional semi-synthetic datasets (not used in the article)
+gowalla, brightkite (SNAP; Cho, Myers, Leskovec, KDD 2011), foursquare_nyc, foursquare_tokyo (Yang et al., IEEE TSMC: Systems 2015) and *_core variants. These split one user's check-ins into two "platforms", i.e. they are not cross-platform; they can be added to --datasets, but they do not confirm conclusions about cross-platform linkage.
+
+Known data limitations
+The datasets are historical; XSiteTraj comes from one source and users may repeat across pairs; the overlap of XSiteTraj with Twitter-Foursquare has not been established. The repetitions (seeds) within a dataset are heavily overlapping subsamples of one dataset (Jaccard similarity of the verified pairs 0.76 on Twitter-Foursquare and 0.95-0.98 on XSiteTraj), so p-values describe consistency under resampling of check-ins, not independence of users.
